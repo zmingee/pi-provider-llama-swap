@@ -1,0 +1,55 @@
+{
+	"name": "pi-provider-llama-swap",
+	"version": "0.1.0",
+	"description": "Pi extension: llama-swap provider with dynamic model discovery and native reasoning mapping",
+	"author": "Zane Mingee",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/zmingee/pi-provider-llama-swap.git"
+	},
+	"bugs": {
+		"url": "https://github.com/zmingee/pi-provider-llama-swap/issues"
+	},
+	"homepage": "https://github.com/zmingee/pi-provider-llama-swap#readme",
+	"type": "module",
+	"scripts": {
+		"check": "tsc --noEmit",
+		"test": "node --test --experimental-strip-types --import ./test/register-loader.mjs test/*.test.ts",
+		"coverage": "node --test --experimental-strip-types --experimental-test-coverage --import ./test/register-loader.mjs test/*.test.ts",
+		"format": "prettier --write .",
+		"format:check": "prettier --check ."
+	},
+	"pi": {
+		"extensions": [
+			"./index.ts"
+		]
+	},
+	"files": [
+		"index.ts",
+		"lib",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"peerDependencies": {
+		"@earendil-works/pi-ai": "*",
+		"@earendil-works/pi-coding-agent": "*"
+	},
+	"devDependencies": {
+		"@earendil-works/pi-ai": "^1.11.0",
+		"@earendil-works/pi-coding-agent": "^1.11.0",
+		"@types/node": "^22.0.0",
+		"prettier": "^3.10.3",
+		"typescript": "^5.7.0"
+	},
+	"main": "index.ts",
+	"engines": {
+		"node": ">=22.19.0"
+	},
+	"keywords": [
+		"pi-extension",
+		"pi-package",
+		"pi",
+		"llama-swap"
+	],
+	"license": "MIT"
+}
