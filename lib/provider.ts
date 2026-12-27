@@ -16,6 +16,8 @@ export interface ProviderDependencies {
 	baseUrl?: string;
 	/** Startup connection key used when the refresh credential carries none. */
 	apiKey?: string;
+	/** When true, the discovery fetch excludes peer entries. Default false. */
+	disablePeers?: boolean;
 	/** Models discovered at factory time; the registration baseline. */
 	initialModels?: LlamaSwapChatModel[];
 	/** Injectable fetch for tests. */
@@ -58,7 +60,11 @@ export function createLlamaSwapProvider(dependencies: ProviderDependencies = {})
 			// so discovery and the model stamps always end in /v1.
 			const discoveryUrl = normalizeBaseUrl(storedUrl || context.baseUrl || baseUrl);
 			try {
-				const entries = await fetchModelList(discoveryUrl, { apiKey, fetchImpl: dependencies.fetchImpl });
+				const entries = await fetchModelList(discoveryUrl, {
+					apiKey,
+					fetchImpl: dependencies.fetchImpl,
+					disablePeers: dependencies.disablePeers,
+				});
 				const models = entries.map((entry) => mapModelEntry(entry, discoveryUrl, warn));
 				lastKnownGood = models;
 				return models;

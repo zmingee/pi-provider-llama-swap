@@ -12,7 +12,7 @@ function fakeFetch(payload: unknown): typeof fetch {
 		})) as unknown as typeof fetch;
 }
 
-test("fetchModelList keeps only type model entries", async () => {
+test("fetchModelList keeps model entries and peer entries by default", async () => {
 	const fetchImpl = fakeFetch({
 		object: "list",
 		data: [
@@ -23,6 +23,23 @@ test("fetchModelList keeps only type model entries", async () => {
 		],
 	});
 	const entries = await fetchModelList("http://x:1/v1", { fetchImpl });
+	assert.deepEqual(
+		entries.map((entry) => entry.id),
+		["model-a", "peer-b"],
+	);
+});
+
+test("fetchModelList excludes peer entries when disablePeers is set", async () => {
+	const fetchImpl = fakeFetch({
+		object: "list",
+		data: [
+			{ id: "model-a", meta: { llamaswap: { type: "model" } } },
+			{ id: "alias-a", meta: { llamaswap: { type: "alias" } } },
+			{ id: "peer-b", meta: { llamaswap: { type: "peer" } } },
+			{ id: "plain" },
+		],
+	});
+	const entries = await fetchModelList("http://x:1/v1", { fetchImpl, disablePeers: true });
 	assert.deepEqual(
 		entries.map((entry) => entry.id),
 		["model-a"],

@@ -19,6 +19,8 @@ import { DEFAULT_BASE_URL, ENV_API_KEY, ENV_URL, PROVIDER_ID } from "./defaults.
 export interface StartupConnection {
 	apiKey?: string;
 	baseUrl: string;
+	/** Peer filter resolved from models.json. True hides peer entries. */
+	disablePeers: boolean;
 }
 
 interface AuthFileEntry {
@@ -30,6 +32,8 @@ interface AuthFileEntry {
 interface ModelsJsonProvider {
 	baseUrl?: string;
 	apiKey?: string;
+	/** Set true to hide peer models from discovery. Default false. */
+	disablePeers?: boolean;
 }
 
 function readJsonFile(path: string): unknown {
@@ -84,7 +88,8 @@ export function normalizeBaseUrl(url: string): string {
  * provider registration defaults.
  * @param env - Ambient environment. Defaults to process.env.
  * @param agentDir - Pi agent directory. Defaults to getAgentDir().
- * @returns API key when one exists in any source, and the best-known base URL.
+ * @returns API key when one exists in any source, the best-known base URL,
+ * and the disablePeers flag.
  */
 export function resolveConnection(
 	env: NodeJS.ProcessEnv = process.env,
@@ -100,6 +105,7 @@ export function resolveConnection(
 	const providerConfig = modelsJson?.providers?.[PROVIDER_ID];
 	const modelsKey = resolveModelsJsonApiKey(providerConfig?.apiKey, env);
 	const modelsUrl = isNonEmptyString(providerConfig?.baseUrl) ? providerConfig.baseUrl : undefined;
+	const disablePeers = providerConfig?.disablePeers === true;
 
 	const envKey = isNonEmptyString(env[ENV_API_KEY]) ? env[ENV_API_KEY] : undefined;
 	const envUrl = isNonEmptyString(env[ENV_URL]) ? env[ENV_URL] : undefined;
@@ -107,5 +113,5 @@ export function resolveConnection(
 	const apiKey = isNonEmptyString(storedKey) ? storedKey : (modelsKey ?? envKey);
 	const baseUrlSource = isNonEmptyString(storedUrl) ? storedUrl : (modelsUrl ?? envUrl ?? DEFAULT_BASE_URL);
 
-	return { apiKey, baseUrl: normalizeBaseUrl(baseUrlSource) };
+	return { apiKey, baseUrl: normalizeBaseUrl(baseUrlSource), disablePeers };
 }
