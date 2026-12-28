@@ -43,6 +43,7 @@ export async function llamaSwapExtension(
 			const entries = await fetchModelList(connection.baseUrl, {
 				apiKey: connection.apiKey,
 				fetchImpl: dependencies.fetchImpl,
+				disablePeers: connection.disablePeers,
 			});
 			initialModels = entries.map((entry) => mapModelEntry(entry, connection.baseUrl, warn));
 		} catch (err) {
@@ -54,6 +55,7 @@ export async function llamaSwapExtension(
 		createLlamaSwapProvider({
 			baseUrl: connection.baseUrl,
 			apiKey: connection.apiKey,
+			disablePeers: connection.disablePeers,
 			initialModels,
 		}),
 	);

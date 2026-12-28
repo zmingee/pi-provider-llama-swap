@@ -68,6 +68,8 @@ Connection settings live in ~/.pi/agent/models.json:
 - apiKey: a literal value, an environment reference ($NAME or brace form), or a
   command value. Command values are not run for startup discovery; Pi still
   resolves them for requests.
+- disablePeers: set true to hide peer models from the model list. The default
+  is false, so peers show.
 - authHeader: not needed. The native OpenAI-completions API sends the
   Authorization: Bearer header without it.
 
@@ -98,8 +100,15 @@ models.json, or the environment to show them.
 
 ## Models and reasoning
 
-- Only listing entries with meta.llamaswap.type == "model" are registered.
-  Aliases are excluded; llama-swap resolves them.
+- Listing entries with meta.llamaswap.type == "model" or "peer" are
+  registered. Aliases, selectors, and profiles are excluded; llama-swap
+  resolves them.
+- Peer models appear in the model list with the fully qualified name from
+  llama-swap, for example openrouter/openai/gpt-6-luna. Set disablePeers in
+  the models.json providers.llama-swap entry to true to hide them.
+- A peer record that llama-swap lists without a catalog entry carries no
+  context length. The provider then uses the default context window.
+- The provider reports zero cost for every model, peer models included.
 - Context window comes from context_length or context_window, default 128000.
   llama-swap advertises the window one request can actually use. For parallel
   servers this is the per-slot share, not the loaded total.

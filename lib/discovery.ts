@@ -9,21 +9,37 @@ import type { LlamaSwapModelEntry, LlamaSwapModelsListResponse } from "./types.j
 
 type LlamaSwapChatModel = Model<"openai-completions">;
 
+/** Options for the discovery fetch: transport options plus the peer filter. */
+export interface FetchModelListOptions extends FetchJsonOptions {
+	/** When true, exclude peer entries from the listing. Default false. */
+	disablePeers?: boolean;
+}
+
 function ensureTrailingSlash(url: string): string {
 	return url.endsWith("/") ? url : `${url}/`;
 }
 
 /**
- * Fetches model entries from the listing, keeping type "model" entries only.
- * Aliases and peers are excluded.
+ * Fetches model entries from the listing. Keeps type "model" entries always.
+ * Keeps type "peer" entries only when disablePeers is false. Alias, selector,
+ * profile, and entries with no type are excluded.
  * @param baseUrl - Provider base URL ending in /v1.
- * @param options - Auth and transport options.
+ * @param options - Auth, transport, and peer filter options.
  * @returns Model entries.
  */
-export async function fetchModelList(baseUrl: string, options: FetchJsonOptions = {}): Promise<LlamaSwapModelEntry[]> {
+export async function fetchModelList(
+	baseUrl: string,
+	options: FetchModelListOptions = {},
+): Promise<LlamaSwapModelEntry[]> {
 	const url = new URL("models", ensureTrailingSlash(baseUrl)).toString();
 	const response = await fetchJson<LlamaSwapModelsListResponse>(url, options);
-	return (response.data ?? []).filter((entry) => entry.meta?.llamaswap?.type === "model");
+	const disablePeers = options.disablePeers === true;
+	return (response.data ?? []).filter((entry) => {
+		const type = entry.meta?.llamaswap?.type;
+		if (type === "model") return true;
+		if (type === "peer") return !disablePeers;
+		return false;
+	});
 }
 
 /** Coerces a value to a positive integer, or undefined. */

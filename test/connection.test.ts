@@ -86,6 +86,14 @@ test("resolveModelsJsonApiKey handles literal, env, and command values", () => {
 	assert.equal(resolveModelsJsonApiKey(undefined, {}), undefined);
 });
 
+test("disablePeers is false by default and true when set in models.json", () => {
+	const plain = makeAgentDir(undefined, { providers: { "llama-swap": { apiKey: "k" } } });
+	assert.equal(resolveConnection({}, plain).disablePeers, false);
+
+	const disabled = makeAgentDir(undefined, { providers: { "llama-swap": { disablePeers: true } } });
+	assert.equal(resolveConnection({}, disabled).disablePeers, true);
+});
+
 test("normalizeBaseUrl falls back for invalid URLs", () => {
 	assert.equal(normalizeBaseUrl("not a url"), "http://127.0.0.1:8080/v1");
 });
