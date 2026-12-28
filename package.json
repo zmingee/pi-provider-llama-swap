@@ -1,6 +1,6 @@
 {
 	"name": "pi-provider-llama-swap",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Pi extension: llama-swap provider with dynamic model discovery and native reasoning mapping",
 	"author": "Zane Mingee",
 	"repository": {

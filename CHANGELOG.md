@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0] - 2026-12-27
+
+### Added
+
+- Peer model registration: peer entries from the llama-swap listing now
+  register with their fully qualified name, for example
+  openrouter/openai/gpt-6-luna. Peers report zero cost.
+- disablePeers option in the provider config to hide peer models from the
+  model list. The default is false, so peers show.
+
 ## [0.1.0] - 2026-12-25
 
 Initial alpha of the llama-swap provider for Pi.

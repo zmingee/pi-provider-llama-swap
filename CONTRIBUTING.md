@@ -43,7 +43,9 @@ authoring artifacts.
    `## [x.y.z]` heading.
 2. Run npm run check, npm test, and npm run format:check.
 3. Run npm pack --dry-run and review the tarball contents.
-4. Publish with npm publish.
-5. Tag the release and push.
+4. Commit the version bump, tag the commit as vNext, and push the tag.
+5. The release workflow publishes to npm through OIDC trusted publishing.
+   Check the run in the GitHub Actions tab.
 
-CI workflows and automated release are tracked in TODO.md section 5.
+If the trusted publishing configuration expired, run `npm trust github`
+again before the next tag.
